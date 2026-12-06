@@ -59,13 +59,13 @@
       <div class="fila">
         <div><b>Cochera</b><br><small id="txtCochera" class="muted">Cerrada</small></div>
         <div class="split">
-          <button class="primary small" data-cochera="abrir">Abrir</button>
-          <button class="ghost small" data-cochera="cerrar">Cerrar</button>
+          <button class="ghost small" id="btn-cochera-abrir" data-cochera="abrir">Abrir</button>
+          <button class="primary small" id="btn-cochera-cerrar" data-cochera="cerrar">Cerrar</button>
         </div>
       </div>
       <div class="fila">
-        <div><b>Puerta principal</b><br><small class="muted">Libera la cerradura 10 s (se empuja a mano)</small></div>
-        <button class="primary small" id="btn-puerta">Desbloquear</button>
+        <div><b>Puerta principal</b><br><small class="muted">Estado del sensor</small></div>
+        <span id="estadoPuerta" class="estado cerrada">Cerrada</span>
       </div>
       <div class="fila">
         <div><b>Alarma</b><br><small id="txtAlarma" class="muted">Armada</small></div>

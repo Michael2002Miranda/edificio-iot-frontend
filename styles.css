@@ -95,8 +95,13 @@ button:active{transform:translateY(1px)}
   position:absolute;top:50%;left:50%;
   width:133.33%;height:75%;
   object-fit:cover;
-  transform:translate(-50%,-50%) rotate(90deg);
+  transform:translate(-50%,-50%) rotate(-90deg);
 }
+
+.estado{display:inline-flex;align-items:center;padding:7px 13px;border-radius:999px;
+  font-size:12px;font-weight:600;white-space:nowrap}
+.estado.cerrada{color:#8ff0bd;background:rgba(53,208,127,.12);border:1px solid rgba(53,208,127,.25)}
+.estado.abierta{color:#ffb3b8;background:rgba(255,95,109,.13);border:1px solid rgba(255,95,109,.28)}
 .camara-vacia{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;
   color:var(--mut);font-size:13px}
 .camara-vacia span{font-size:30px;opacity:.6}

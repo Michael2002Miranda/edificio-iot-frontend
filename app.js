@@ -229,6 +229,20 @@ function pintarPills() {
   pc.lastElementChild.textContent = S.cochera.abierta ? "Cochera abierta" : "Cochera cerrada";
 
   $("#txtCochera").textContent = S.cochera.abierta ? "Abierta" : "Cerrada";
+
+  const bAbrir = $("#btn-cochera-abrir");
+  const bCerrar = $("#btn-cochera-cerrar");
+  if (bAbrir && bCerrar) {
+    bAbrir.className = `small ${S.cochera.abierta ? "primary" : "ghost"}`;
+    bCerrar.className = `small ${S.cochera.abierta ? "ghost" : "primary"}`;
+  }
+
+  const ep = $("#estadoPuerta");
+  if (ep) {
+    ep.textContent = S.puerta.abierta ? "Abierta" : "Cerrada";
+    ep.className = `estado ${S.puerta.abierta ? "abierta" : "cerrada"}`;
+  }
+
   $("#txtAlarma").textContent = S.sistema.alarma_armada ? "Armada" : "Desarmada";
   $("#btn-alarma").textContent = S.sistema.alarma_armada ? "Desarmar" : "Armar";
 }
@@ -320,7 +334,6 @@ function enlazar() {
     b.addEventListener("click", () => cmd(`cochera|${b.dataset.cochera}`));
   });
 
-  $("#btn-puerta").addEventListener("click", () => cmd("puerta|abrir"));
   $("#btn-alarma").addEventListener("click", () =>
     cmd(`alarma|${S.sistema.alarma_armada ? 0 : 1}`));
 
