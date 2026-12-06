@@ -111,6 +111,7 @@ async function entrar() {
     S.cargado = true;
     enlazar();
     setInterval(() => { if (!document.hidden) cargar(); }, 1500);
+    setInterval(estadoRapido, 800);
     setInterval(refrescarCamara, 6000);
     setInterval(reloj, 1000);
     reloj();
@@ -313,6 +314,23 @@ function refrescarCamara() {
   const url = `${CFG.SUPABASE_URL}/storage/v1/object/public/camara/ultima.jpg?t=${Date.now()}`;
   img.src = url;
   $("#camPie").textContent = "Última captura · se actualiza cada 5 s";
+}
+
+// Consulta ligera: solo puerta y cochera, para reflejarlas casi al instante
+async function estadoRapido() {
+  if (document.hidden) return;
+  const p = await q(sb.from("puerta").select("abierta").eq("id", 1).maybeSingle());
+  if (p && p.abierta !== S.puerta.abierta) {
+    S.puerta = p;
+    pintarPills();
+  }
+  if (Date.now() > S.cocheraHasta) {
+    const c = await q(sb.from("cochera").select("abierta").eq("id", 1).maybeSingle());
+    if (c && c.abierta !== S.cochera.abierta) {
+      S.cochera = c;
+      pintarPills();
+    }
+  }
 }
 
 // ---------------------------------------------------------------------
