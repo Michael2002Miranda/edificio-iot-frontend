@@ -166,11 +166,14 @@ function confirmarPendientes() {
   }
 }
 
+const tm = {};   // temporizadores para agrupar pulsaciones rápidas
+
 async function cambiarLuz(id, on) {
   S.pendientes[id] = { valor: on, hasta: Date.now() + 13000 };
   pintarLuces();
   pintarPills();
-  await cmd(`luz|${id}|${on ? 1 : 0}`);
+  clearTimeout(tm["luz" + id]);
+  tm["luz" + id] = setTimeout(() => cmd(`luz|${id}|${on ? 1 : 0}`), 350);
 }
 
 async function cambiarTodas(on) {
@@ -179,7 +182,8 @@ async function cambiarTodas(on) {
   });
   pintarLuces();
   pintarPills();
-  await cmd(`todas|${on ? 1 : 0}`);
+  clearTimeout(tm.todas);
+  tm.todas = setTimeout(() => cmd(`todas|${on ? 1 : 0}`), 350);
 }
 
 function pintarLuces() {
@@ -314,12 +318,14 @@ function refrescarCamara() {
 // ---------------------------------------------------------------------
 async function cmd(accion) {
   const tipo = accion.split("|")[0];
+  let prefijo = `${tipo}|`;
+  if (tipo === "luz") prefijo = `luz|${accion.split("|")[1]}|`;
 
   // Borra comandos pendientes del mismo tipo para que no se acumulen
   await sb.from("comandos").delete()
     .eq("dispositivo_id", DISP)
     .eq("estado", "pendiente")
-    .like("accion", `${tipo}|%`);
+    .like("accion", `${prefijo}%`);
 
   const { error } = await sb.from("comandos").insert({
     dispositivo_id: DISP,
@@ -345,7 +351,8 @@ function enlazar() {
       S.cochera = { abierta: abrir };
       S.cocheraHasta = Date.now() + 10000;
       pintarPills();
-      cmd(`cochera|${b.dataset.cochera}`);
+      clearTimeout(tm.cochera);
+      tm.cochera = setTimeout(() => cmd(`cochera|${abrir ? "abrir" : "cerrar"}`), 350);
     });
   });
 
