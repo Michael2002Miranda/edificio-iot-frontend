@@ -18,6 +18,7 @@ const S = {
   pendientes: {},     // { "101": { valor, hasta } }  comandos sin confirmar
   puerta: { abierta: false },
   cochera: { abierta: false },
+  cocheraHasta: 0,
   sistema: { alarma_armada: true },
   alarmas: [],
   eventos: [],
@@ -131,7 +132,7 @@ async function cargar() {
   if (ilu) { S.luces = {}; ilu.forEach((l) => (S.luces[l.departamento_id] = l)); }
   confirmarPendientes();
   if (pue) S.puerta = pue;
-  if (coc) S.cochera = coc;
+  if (coc) { if (Date.now() > S.cocheraHasta) S.cochera = coc; }
   if (sis) S.sistema = sis;
   if (ala) S.alarmas = ala;
   if (eve) S.eventos = eve;
@@ -339,7 +340,13 @@ function enlazar() {
   });
 
   document.querySelectorAll("[data-cochera]").forEach((b) => {
-    b.addEventListener("click", () => cmd(`cochera|${b.dataset.cochera}`));
+    b.addEventListener("click", () => {
+      const abrir = b.dataset.cochera === "abrir";
+      S.cochera = { abierta: abrir };
+      S.cocheraHasta = Date.now() + 7000;
+      pintarPills();
+      cmd(`cochera|${b.dataset.cochera}`);
+    });
   });
 
   $("#btn-alarma").addEventListener("click", () =>
@@ -366,7 +373,7 @@ function suscribir() {
       if (f) { S.puerta = f; pintarPills(); }
     })
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "cochera" }, ({ new: f }) => {
-      if (f) { S.cochera = f; pintarPills(); }
+      if (f && Date.now() > S.cocheraHasta) { S.cochera = f; pintarPills(); }
     })
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "sistema" }, ({ new: f }) => {
       if (f) { S.sistema = f; pintarPills(); }
