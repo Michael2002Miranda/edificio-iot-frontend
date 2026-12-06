@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edificio Los Álamos · Panel</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f1a35'/><path d='M50 22 78 46v32H58V58H42v20H22V46z' fill='%23f2b544'/></svg>">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="login hidden">
+  <div class="login-card">
+    <div class="logo-mark">LA</div>
+    <h1>Edificio Los Álamos</h1>
+    <p class="muted">Panel de control y seguridad</p>
+
+    <form id="form-login" class="stack">
+      <label>Correo
+        <input id="email" type="email" autocomplete="username" placeholder="panel@casa.local" required>
+      </label>
+      <label>Contraseña
+        <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+      </label>
+      <button class="primary" type="submit" id="btn-entrar">Ingresar</button>
+      <p id="login-error" class="error-text hidden"></p>
+    </form>
+    <p class="hint">Usa la cuenta creada en Supabase (Authentication → Users).</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-mark small">LA</div>
+      <div><h1>Edificio Los Álamos</h1><p>Sistema IoT de control y seguridad</p></div>
+    </div>
+    <div class="top-actions">
+      <span id="pNodo" class="pill"><span class="dot"></span><span>Nodo</span></span>
+      <span id="pPuerta" class="pill"><span class="dot"></span><span>Puerta</span></span>
+      <span id="pAlarma" class="pill"><span class="dot"></span><span>Alarma</span></span>
+      <span id="pLuces" class="pill"><span class="dot"></span><span>Luces</span></span>
+      <span id="pCochera" class="pill"><span class="dot"></span><span>Cochera</span></span>
+      <button id="btn-salir" class="ghost">Salir</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card area-luces">
+      <div class="card-head"><h2>Iluminación</h2><span id="contadorLuces" class="badge">0/3</span></div>
+      <div id="lista-luces"></div>
+      <button id="btn-todas" class="ghost wide">Apagar todas</button>
+    </section>
+
+    <section class="card area-accesos">
+      <div class="card-head"><h2>Accesos</h2></div>
+      <div class="fila">
+        <div><b>Cochera</b><br><small id="txtCochera" class="muted">Cerrada</small></div>
+        <div class="split">
+          <button class="primary small" data-cochera="abrir">Abrir</button>
+          <button class="ghost small" data-cochera="cerrar">Cerrar</button>
+        </div>
+      </div>
+      <div class="fila">
+        <div><b>Puerta principal</b><br><small class="muted">Desbloqueo remoto 10 s</small></div>
+        <button class="primary small" id="btn-puerta">Abrir</button>
+      </div>
+      <div class="fila">
+        <div><b>Alarma</b><br><small id="txtAlarma" class="muted">Armada</small></div>
+        <button class="ghost small" id="btn-alarma">Desarmar</button>
+      </div>
+      <p class="muted small-text">Los comandos llegan al ESP32 en 3 segundos.</p>
+    </section>
+
+    <section class="card area-camara">
+      <div class="card-head"><h2>Cámara de acceso</h2><span id="camEstado" class="badge">—</span></div>
+      <div class="camara-wrap">
+        <img id="camara" alt="Última foto de la cámara">
+        <div id="camara-vacia" class="camara-vacia"><span>📷</span><p>Sin capturas todavía</p></div>
+      </div>
+      <p class="muted small-text" id="camPie">—</p>
+    </section>
+
+    <section class="card area-eventos">
+      <div class="card-head"><h2>Historial</h2><span class="badge" id="contadorEventos">0</span></div>
+      <div class="tabla-wrap">
+        <table class="tabla">
+          <thead><tr><th>Hora</th><th>Evento</th><th>Detalle</th><th>UID</th></tr></thead>
+          <tbody id="eventos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card area-tarjeta">
+      <div class="card-head"><h2>Última tarjeta</h2></div>
+      <div class="uid" id="uid">—</div>
+      <p class="muted small-text" id="uidEstado">Sin lecturas</p>
+      <div class="divider"></div>
+      <p class="muted small-text" id="nodoInfo">—</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Proyecto IoT · ESP32 + Supabase</span>
+    <span id="footerHora">—</span>
+  </footer>
+</div>
+
+<div id="config-error" class="login hidden">
+  <div class="login-card">
+    <div class="logo-mark">LA</div>
+    <h1>Falta configurar</h1>
+    <p class="muted">Edita <b>config.js</b> con la URL y la clave publicable de Supabase.</p>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
