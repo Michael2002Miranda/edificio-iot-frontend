@@ -312,6 +312,14 @@ function refrescarCamara() {
 
 // ---------------------------------------------------------------------
 async function cmd(accion) {
+  const tipo = accion.split("|")[0];
+
+  // Borra comandos pendientes del mismo tipo para que no se acumulen
+  await sb.from("comandos").delete()
+    .eq("dispositivo_id", DISP)
+    .eq("estado", "pendiente")
+    .like("accion", `${tipo}|%`);
+
   const { error } = await sb.from("comandos").insert({
     dispositivo_id: DISP,
     accion
