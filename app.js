@@ -15,6 +15,7 @@ const DISP = CFG.DISPOSITIVO || "esp32-casa";
 
 const S = {
   luces: {},          // { "101": { encendido } }
+  pendientes: {},     // { "101": { valor, hasta } }  comandos sin confirmar
   puerta: { abierta: false },
   cochera: { abierta: false },
   sistema: { alarma_armada: true },
@@ -128,6 +129,7 @@ async function cargar() {
   ]);
 
   if (ilu) { S.luces = {}; ilu.forEach((l) => (S.luces[l.departamento_id] = l)); }
+  confirmarPendientes();
   if (pue) S.puerta = pue;
   if (coc) S.cochera = coc;
   if (sis) S.sistema = sis;
@@ -147,11 +149,43 @@ function pintarTodo() {
 }
 
 // ---------------------------------------------------------------------
+function luzDe(id) {
+  const p = S.pendientes[id];
+  if (p) {
+    if (Date.now() < p.hasta) return p.valor;
+    delete S.pendientes[id];
+  }
+  return !!(S.luces[id] && S.luces[id].encendido);
+}
+
+function confirmarPendientes() {
+  for (const id of Object.keys(S.pendientes)) {
+    const actual = !!(S.luces[id] && S.luces[id].encendido);
+    if (actual === S.pendientes[id].valor) delete S.pendientes[id];
+  }
+}
+
+async function cambiarLuz(id, on) {
+  S.pendientes[id] = { valor: on, hasta: Date.now() + 9000 };
+  pintarLuces();
+  pintarPills();
+  await cmd(`luz|${id}|${on ? 1 : 0}`);
+}
+
+async function cambiarTodas(on) {
+  ["101", "102", "103"].forEach((id) => {
+    S.pendientes[id] = { valor: on, hasta: Date.now() + 9000 };
+  });
+  pintarLuces();
+  pintarPills();
+  await cmd(`todas|${on ? 1 : 0}`);
+}
+
 function pintarLuces() {
   const ids = ["101", "102", "103"];
   const cont = $("#lista-luces");
   cont.innerHTML = ids.map((id) => {
-    const on = !!(S.luces[id] && S.luces[id].encendido);
+    const on = luzDe(id);
     return `<div class="luz-item">
       <div><b>Departamento ${id}</b><span>${on ? "Encendida" : "Apagada"}</span></div>
       <label class="sw"><input type="checkbox" data-luz="${id}" ${on ? "checked" : ""}>
@@ -161,10 +195,10 @@ function pintarLuces() {
 
   cont.querySelectorAll("input[data-luz]").forEach((input) => {
     input.addEventListener("change", () =>
-      cmd(`luz|${input.dataset.luz}|${input.checked ? 1 : 0}`));
+      cambiarLuz(input.dataset.luz, input.checked));
   });
 
-  const n = ids.filter((id) => S.luces[id] && S.luces[id].encendido).length;
+  const n = ids.filter((id) => luzDe(id)).length;
   $("#contadorLuces").textContent = `${n}/3`;
   $("#btn-todas").textContent = n ? "Apagar todas" : "Encender todas";
 }
@@ -185,7 +219,7 @@ function pintarPills() {
   pa.className = `pill ${S.alarmas.length ? "bad" : "on"}`;
   pa.lastElementChild.textContent = S.alarmas.length ? "ALARMA" : "Alarma OK";
 
-  const n = ["101", "102", "103"].filter((id) => S.luces[id] && S.luces[id].encendido).length;
+  const n = ["101", "102", "103"].filter((id) => luzDe(id)).length;
   const pl = $("#pLuces");
   pl.className = `pill ${n ? "on" : ""}`;
   pl.lastElementChild.textContent = `Luces ${n}/3`;
@@ -278,8 +312,8 @@ async function cmd(accion) {
 
 function enlazar() {
   $("#btn-todas").addEventListener("click", () => {
-    const n = ["101", "102", "103"].filter((id) => S.luces[id] && S.luces[id].encendido).length;
-    cmd(`todas|${n ? 0 : 1}`);
+    const n = ["101", "102", "103"].filter((id) => luzDe(id)).length;
+    cambiarTodas(n === 0);
   });
 
   document.querySelectorAll("[data-cochera]").forEach((b) => {
@@ -300,7 +334,12 @@ function suscribir() {
 
   S.canal = sb.channel("panel")
     .on("postgres_changes", { event: "*", schema: "public", table: "iluminacion" }, ({ new: f }) => {
-      if (f) { S.luces[f.departamento_id] = f; pintarLuces(); pintarPills(); }
+      if (f) {
+        S.luces[f.departamento_id] = f;
+        confirmarPendientes();
+        pintarLuces();
+        pintarPills();
+      }
     })
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "puerta" }, ({ new: f }) => {
       if (f) { S.puerta = f; pintarPills(); }
