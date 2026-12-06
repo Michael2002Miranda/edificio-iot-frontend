@@ -110,7 +110,7 @@ async function entrar() {
   if (!S.cargado) {
     S.cargado = true;
     enlazar();
-    setInterval(() => { if (!document.hidden) cargar(); }, 5000);
+    setInterval(() => { if (!document.hidden) cargar(); }, 2500);
     setInterval(refrescarCamara, 6000);
     setInterval(reloj, 1000);
     reloj();
@@ -167,7 +167,7 @@ function confirmarPendientes() {
 }
 
 async function cambiarLuz(id, on) {
-  S.pendientes[id] = { valor: on, hasta: Date.now() + 9000 };
+  S.pendientes[id] = { valor: on, hasta: Date.now() + 13000 };
   pintarLuces();
   pintarPills();
   await cmd(`luz|${id}|${on ? 1 : 0}`);
@@ -175,7 +175,7 @@ async function cambiarLuz(id, on) {
 
 async function cambiarTodas(on) {
   ["101", "102", "103"].forEach((id) => {
-    S.pendientes[id] = { valor: on, hasta: Date.now() + 9000 };
+    S.pendientes[id] = { valor: on, hasta: Date.now() + 13000 };
   });
   pintarLuces();
   pintarPills();
@@ -343,7 +343,7 @@ function enlazar() {
     b.addEventListener("click", () => {
       const abrir = b.dataset.cochera === "abrir";
       S.cochera = { abierta: abrir };
-      S.cocheraHasta = Date.now() + 7000;
+      S.cocheraHasta = Date.now() + 10000;
       pintarPills();
       cmd(`cochera|${b.dataset.cochera}`);
     });
