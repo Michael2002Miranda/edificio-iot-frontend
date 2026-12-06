@@ -88,6 +88,15 @@ button:active{transform:translateY(1px)}
 .camara-wrap{position:relative;border-radius:13px;overflow:hidden;background:#05080f;
   border:1px solid var(--line);aspect-ratio:4/3}
 .camara-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Cámara montada girada 90° (vista vertical) */
+.camara-wrap.rot90{aspect-ratio:3/4}
+.camara-wrap.rot90 img{
+  position:absolute;top:50%;left:50%;
+  width:133.33%;height:75%;
+  object-fit:cover;
+  transform:translate(-50%,-50%) rotate(90deg);
+}
 .camara-vacia{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;
   color:var(--mut);font-size:13px}
 .camara-vacia span{font-size:30px;opacity:.6}
