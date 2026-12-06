@@ -110,7 +110,7 @@ async function entrar() {
   if (!S.cargado) {
     S.cargado = true;
     enlazar();
-    setInterval(() => { if (!document.hidden) cargar(); }, 2500);
+    setInterval(() => { if (!document.hidden) cargar(); }, 1500);
     setInterval(refrescarCamara, 6000);
     setInterval(reloj, 1000);
     reloj();
@@ -244,8 +244,8 @@ function pintarPills() {
     ep.className = `estado ${S.puerta.abierta ? "abierta" : "cerrada"}`;
   }
 
-  $("#txtAlarma").textContent = S.sistema.alarma_armada ? "Armada" : "Desarmada";
-  $("#btn-alarma").textContent = S.sistema.alarma_armada ? "Desarmar" : "Armar";
+  $("#txtAlarma").textContent = S.sistema.alarma_armada ? "Activada" : "Desactivada";
+  $("#btn-alarma").textContent = S.sistema.alarma_armada ? "Desactivar" : "Activar";
 }
 
 function pintarEventos() {
