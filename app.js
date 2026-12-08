@@ -112,7 +112,7 @@ async function entrar() {
     enlazar();
     setInterval(() => { if (!document.hidden) cargar(); }, 1500);
     setInterval(estadoRapido, 800);
-    setInterval(refrescarCamara, 6000);
+    setInterval(refrescarCamara, 5000);
     setInterval(reloj, 1000);
     reloj();
   }
@@ -306,7 +306,7 @@ function hace(iso) {
 function pintarCamara() {
   const img = $("#camara");
   if (!img.src) refrescarCamara();
-  $("#camEstado").textContent = "10 s";
+  $("#camEstado").textContent = "5 s";
 }
 
 function refrescarCamara() {
