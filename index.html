@@ -4,7 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edificio Los Álamos · Panel</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=4">
+<style>
+/* Menú lateral (incluido aquí para evitar caché del CSS) */
+.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.sidebar{background:#0a1222;border-right:1px solid #22304f;padding:18px 14px;
+  display:flex;flex-direction:column;gap:16px;position:sticky;top:0;height:100vh}
+.sidebar .brand{display:flex;align-items:center;gap:10px}
+.sidebar .brand h1{font-size:15px}
+.sidebar .brand p{font-size:11px;color:#8b9ac0}
+.nav{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;
+  background:transparent;color:#8b9ac0;font-size:13.5px;text-align:left;width:100%}
+.nav-item:hover{background:rgba(255,255,255,.05);color:#e9eefc}
+.nav-item.active{background:rgba(242,181,68,.14);color:#f2b544;font-weight:600}
+.nav-item span{font-size:15px}
+.sidebar-pie{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.contenido{padding:18px 22px 24px;min-width:0}
+.contenido .topbar{padding:0 0 14px;margin:0;max-width:none}
+.vista{display:grid;gap:16px}
+.vista.dos{grid-template-columns:1.15fr .85fr;align-items:start}
+#vista-camara .card{max-width:560px}
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
+  .nav{flex-direction:row;flex-wrap:wrap;margin:0}
+  .nav-item{width:auto;padding:9px 11px}
+  .sidebar-pie{margin:0;flex-direction:row;align-items:center}
+  .vista.dos{grid-template-columns:1fr}
+  .contenido{padding:14px 16px 20px}
+}
+</style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f1a35'/><path d='M50 22 78 46v32H58V58H42v20H22V46z' fill='%23f2b544'/></svg>">
 </head>
 <body>
