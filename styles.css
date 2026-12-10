@@ -197,6 +197,40 @@ input:focus{border-color:rgba(242,181,68,.6);box-shadow:0 0 0 3px rgba(242,181,6
 .modo-inquilino #pLuces{display:none}
 .modo-inquilino .footer{display:none}
 
+/* =====================================================================
+   Shell con menú lateral
+   ===================================================================== */
+.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.sidebar{background:#0a1222;border-right:1px solid var(--line);padding:18px 14px;
+  display:flex;flex-direction:column;gap:16px;position:sticky;top:0;height:100vh}
+.sidebar .brand{display:flex;align-items:center;gap:10px}
+.sidebar .brand h1{font-size:15px}
+.sidebar .brand p{font-size:11px;color:var(--mut)}
+.nav{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;
+  background:transparent;color:var(--mut);font-size:13.5px;text-align:left;width:100%}
+.nav-item:hover{background:rgba(255,255,255,.05);color:var(--tx)}
+.nav-item.active{background:rgba(242,181,68,.14);color:var(--gold);font-weight:600}
+.nav-item span{font-size:15px}
+.sidebar-pie{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.contenido{padding:18px 22px 24px;min-width:0}
+.contenido .topbar{padding:0 0 14px;margin:0;max-width:none}
+.vista{display:grid;gap:16px}
+.vista.dos{grid-template-columns:1.15fr .85fr;align-items:start}
+#vista-camara .card{max-width:560px}
+.footer{padding:14px 0 0}
+
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
+  .nav{flex-direction:row;flex-wrap:wrap;margin:0}
+  .nav-item{width:auto;padding:9px 11px}
+  .sidebar-pie{margin:0;flex-direction:row;align-items:center}
+  .vista.dos{grid-template-columns:1fr}
+  .contenido{padding:14px 16px 20px}
+  .sidebar .brand h1{font-size:14px}
+}
+
 @media(max-width:1150px){
   .area-luces{grid-column:span 12}.area-accesos{grid-column:span 6}
   .area-camara{grid-column:span 6}.area-eventos{grid-column:span 12}
