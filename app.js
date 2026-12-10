@@ -499,7 +499,8 @@ function idsLuces() {
 
 async function cargarUsuarios() {
   const lista = await q(sb.from("perfiles").select("*").order("creado_en", { ascending: true }));
-  if (lista) S.usuarios = lista;
+  // La cuenta del hardware no es una persona: no se muestra en Usuarios.
+  S.usuarios = (lista || []).filter((u) => !String(u.email || "").startsWith("dispositivo@"));
   pintarUsuarios();
 }
 
