@@ -39,4 +39,4 @@ y entra a `http://localhost:5173`.
 
 ## Login
 
-Usa el usuario `panel@casa.local` creado en Supabase (Authentication -> Users).
+Usa el usuario `panel@edificio-iot.com` creado en Supabase (Authentication -> Users).

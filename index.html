@@ -18,7 +18,7 @@
 
     <form id="form-login" class="stack">
       <label>Correo
-        <input id="email" type="email" autocomplete="username" placeholder="panel@casa.local" required>
+        <input id="email" type="email" autocomplete="username" placeholder="admin@edificio-iot.com" required>
       </label>
       <label>Contraseña
         <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
@@ -26,7 +26,7 @@
       <button class="primary" type="submit" id="btn-entrar">Ingresar</button>
       <p id="login-error" class="error-text hidden"></p>
     </form>
-    <p class="hint">Usa la cuenta creada en Supabase (Authentication → Users).</p>
+    <p class="hint">Administrador: admin@edificio-iot.com · Inquilinos: su correo asignado.</p>
   </div>
 </div>
 
@@ -51,7 +51,7 @@
     <section class="card area-luces">
       <div class="card-head"><h2>Iluminación</h2><span id="contadorLuces" class="badge">0/3</span></div>
       <div id="lista-luces"></div>
-      <button id="btn-todas" class="ghost wide">Apagar todas</button>
+      <p class="muted small-text" id="miVence"></p>
     </section>
 
     <section class="card area-accesos">
@@ -99,6 +99,49 @@
       <p class="muted small-text" id="uidEstado">Sin lecturas</p>
       <div class="divider"></div>
       <p class="muted small-text" id="nodoInfo">—</p>
+    </section>
+
+    <section class="card area-usuarios hidden" id="card-usuarios">
+      <div class="card-head">
+        <h2>Usuarios</h2>
+        <span id="contadorUsuarios" class="badge">0</span>
+      </div>
+      <div id="lista-usuarios" class="usuarios"></div>
+
+      <div class="divider"></div>
+
+      <form id="form-usuario" class="stack form-usuario">
+        <strong>Crear usuario</strong>
+        <label>Nombre
+          <input id="u-nombre" maxlength="60" placeholder="Nombre y apellido" required>
+        </label>
+        <label>Correo
+          <input id="u-email" type="email" placeholder="usuario@correo.com" required>
+        </label>
+        <label>Contraseña
+          <input id="u-pass" type="password" minlength="6" placeholder="Mínimo 6 caracteres" required>
+        </label>
+        <label>Rol
+          <select id="u-rol">
+            <option value="residente">Inquilino</option>
+            <option value="vigilante">Vigilante</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </label>
+        <label>Piso asignado
+          <select id="u-piso">
+            <option value="">Sin piso (administrador / vigilante)</option>
+            <option value="101">Departamento 101</option>
+            <option value="102">Departamento 102</option>
+            <option value="103">Departamento 103</option>
+          </select>
+        </label>
+        <label>Vence (opcional)
+          <input id="u-vence" type="date">
+        </label>
+        <button class="primary small" type="submit" id="btn-crear-usuario">Crear usuario</button>
+      </form>
+      <p class="muted small-text" id="usuariosPie">Solo el administrador puede gestionar usuarios.</p>
     </section>
   </main>
 

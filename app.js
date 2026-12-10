@@ -11,6 +11,11 @@ const CONFIGURADO =
   !CFG.SUPABASE_URL.includes("TU-") && !CFG.SUPABASE_KEY.includes("TU-");
 
 const sb = CONFIGURADO ? createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY) : null;
+
+// Cliente auxiliar: crea usuarios sin cerrar la sesión del administrador.
+const sbAlt = CONFIGURADO ? createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false, storageKey: "sb-alt" }
+}) : null;
 const DISP = CFG.DISPOSITIVO || "esp32-casa";
 
 const S = {
@@ -23,6 +28,8 @@ const S = {
   alarmas: [],
   eventos: [],
   dispositivo: null,
+  perfil: null,       // perfil del usuario que inició sesión
+  usuarios: [],       // lista de perfiles (solo admin)
   canal: null,
   cargado: false
 };
@@ -106,6 +113,7 @@ async function iniciar() {
 async function entrar() {
   mostrar("app");
   await cargar();
+  await cargarPerfil();
   suscribir();
   if (!S.cargado) {
     S.cargado = true;
@@ -151,62 +159,71 @@ function pintarTodo() {
 }
 
 // ---------------------------------------------------------------------
-function luzDe(id) {
-  const p = S.pendientes[id];
+function ledDe(piso, n) {
+  const key = `${piso}-${n}`;
+  const p = S.pendientes[key];
   if (p) {
     if (Date.now() < p.hasta) return p.valor;
-    delete S.pendientes[id];
+    delete S.pendientes[key];
   }
-  return !!(S.luces[id] && S.luces[id].encendido);
+  const fila = S.luces[piso] || {};
+  return !!fila[`led${n}`];
 }
 
 function confirmarPendientes() {
-  for (const id of Object.keys(S.pendientes)) {
-    const actual = !!(S.luces[id] && S.luces[id].encendido);
-    if (actual === S.pendientes[id].valor) delete S.pendientes[id];
+  for (const key of Object.keys(S.pendientes)) {
+    const [piso, n] = key.split("-");
+    const actual = !!(S.luces[piso] && S.luces[piso][`led${n}`]);
+    if (actual === S.pendientes[key].valor) delete S.pendientes[key];
   }
 }
 
 const tm = {};   // temporizadores para agrupar pulsaciones rápidas
 
-async function cambiarLuz(id, on) {
-  S.pendientes[id] = { valor: on, hasta: Date.now() + 13000 };
+async function cambiarLed(piso, n, on) {
+  const key = `${piso}-${n}`;
+  S.pendientes[key] = { valor: on, hasta: Date.now() + 13000 };
   pintarLuces();
   pintarPills();
-  clearTimeout(tm["luz" + id]);
-  tm["luz" + id] = setTimeout(() => cmd(`luz|${id}|${on ? 1 : 0}`), 350);
-}
-
-async function cambiarTodas(on) {
-  ["101", "102", "103"].forEach((id) => {
-    S.pendientes[id] = { valor: on, hasta: Date.now() + 13000 };
-  });
-  pintarLuces();
-  pintarPills();
-  clearTimeout(tm.todas);
-  tm.todas = setTimeout(() => cmd(`todas|${on ? 1 : 0}`), 350);
+  clearTimeout(tm[key]);
+  tm[key] = setTimeout(() => cmd(`led|${piso}|${n}|${on ? 1 : 0}`), 350);
 }
 
 function pintarLuces() {
-  const ids = ["101", "102", "103"];
+  const ids = idsLuces();
   const cont = $("#lista-luces");
+
+  if (!ids.length) {
+    cont.innerHTML = `<p class="muted small-text">Sin piso asignado. Pide al administrador que te asigne uno.</p>`;
+    $("#contadorLuces").textContent = "0/0";
+    return;
+  }
+
   cont.innerHTML = ids.map((id) => {
-    const on = luzDe(id);
-    return `<div class="luz-item">
-      <div><b>Departamento ${id}</b><span>${on ? "Encendida" : "Apagada"}</span></div>
-      <label class="sw"><input type="checkbox" data-luz="${id}" ${on ? "checked" : ""}>
-      <span class="track"></span></label>
+    const encendidos = [1, 2, 3].filter((n) => ledDe(id, n)).length;
+    return `<div class="luz-grupo">
+      <div class="luz-cabecera">
+        <b>Departamento ${id}</b>
+        <span>${encendidos}/3 LED</span>
+      </div>
+      <div class="led-fila">
+        ${[1, 2, 3].map((n) => `
+          <label class="led-chip ${ledDe(id, n) ? "on" : ""}">
+            <input type="checkbox" data-led="${id}" data-n="${n}" ${ledDe(id, n) ? "checked" : ""}>
+            <span>LED ${n}</span>
+          </label>`).join("")}
+      </div>
     </div>`;
   }).join("");
 
-  cont.querySelectorAll("input[data-luz]").forEach((input) => {
+  cont.querySelectorAll("input[data-led]").forEach((input) => {
     input.addEventListener("change", () =>
-      cambiarLuz(input.dataset.luz, input.checked));
+      cambiarLed(input.dataset.led, Number(input.dataset.n), input.checked));
   });
 
-  const n = ids.filter((id) => luzDe(id)).length;
-  $("#contadorLuces").textContent = `${n}/3`;
-  $("#btn-todas").textContent = n ? "Apagar todas" : "Encender todas";
+  const total = ids.length * 3;
+  const n = ids.reduce((acc, id) => acc + [1, 2, 3].filter((k) => ledDe(id, k)).length, 0);
+  $("#contadorLuces").textContent = `${n}/${total}`;
 }
 
 function pintarPills() {
@@ -225,10 +242,11 @@ function pintarPills() {
   pa.className = `pill ${S.alarmas.length ? "bad" : "on"}`;
   pa.lastElementChild.textContent = S.alarmas.length ? "ALARMA" : "Alarma OK";
 
-  const n = ["101", "102", "103"].filter((id) => luzDe(id)).length;
+  const ids = idsLuces();
+  const n = ids.reduce((acc, id) => acc + [1, 2, 3].filter((k) => ledDe(id, k)).length, 0);
   const pl = $("#pLuces");
   pl.className = `pill ${n ? "on" : ""}`;
-  pl.lastElementChild.textContent = `Luces ${n}/3`;
+  pl.lastElementChild.textContent = `Luces ${n}/${ids.length * 3}`;
 
   const pc = $("#pCochera");
   pc.className = `pill ${S.cochera.abierta ? "on" : ""}`;
@@ -358,11 +376,6 @@ async function cmd(accion) {
 }
 
 function enlazar() {
-  $("#btn-todas").addEventListener("click", () => {
-    const n = ["101", "102", "103"].filter((id) => luzDe(id)).length;
-    cambiarTodas(n === 0);
-  });
-
   document.querySelectorAll("[data-cochera]").forEach((b) => {
     b.addEventListener("click", () => {
       const abrir = b.dataset.cochera === "abrir";
@@ -379,6 +392,197 @@ function enlazar() {
 
   $("#camara").addEventListener("load", () => $("#camara-vacia").classList.add("hidden"));
   $("#camara").addEventListener("error", () => $("#camara-vacia").classList.remove("hidden"));
+
+  // ---- Usuarios ----
+  $("#form-usuario").addEventListener("submit", crearUsuario);
+
+  $("#lista-usuarios").addEventListener("change", async (e) => {
+    const selRol = e.target.closest("select[data-rol]");
+    if (selRol) {
+      const id = selRol.dataset.rol;
+      if (id === S.perfil?.id && selRol.value !== "admin") {
+        toast("No puedes quitarte el rol de administrador", "error");
+        await cargarUsuarios();
+        return;
+      }
+      const { error } = await sb.from("perfiles").update({ rol: selRol.value }).eq("id", id);
+      if (error) { toast("No se pudo cambiar el rol", "error"); console.warn(error.message); }
+      else toast("Rol actualizado");
+      await cargarUsuarios();
+      return;
+    }
+
+    const selPiso = e.target.closest("select[data-piso]");
+    if (selPiso) {
+      const id = selPiso.dataset.piso;
+      const piso = selPiso.value || null;
+      const { error } = await sb.from("perfiles").update({ piso }).eq("id", id);
+      if (error) { toast("No se pudo asignar el piso", "error"); console.warn(error.message); }
+      else toast(piso ? `Piso ${piso} asignado` : "Piso quitado");
+      await cargarUsuarios();
+    }
+  });
+
+  $("#lista-usuarios").addEventListener("click", async (e) => {
+    const bRen = e.target.closest("button[data-renovar]");
+    if (bRen) {
+      const id = bRen.dataset.renovar;
+      const base = bRen.dataset.vence ? new Date(bRen.dataset.vence + "T00:00:00") : new Date();
+      const hoy = new Date();
+      const desde = base > hoy ? base : hoy;
+      desde.setDate(desde.getDate() + 30);
+      const iso = `${desde.getFullYear()}-${String(desde.getMonth() + 1).padStart(2, "0")}-${String(desde.getDate()).padStart(2, "0")}`;
+      const { error } = await sb.from("perfiles").update({ vence: iso }).eq("id", id);
+      if (error) { toast("No se pudo renovar", "error"); console.warn(error.message); }
+      else toast(`Renovado hasta ${iso}`);
+      await cargarUsuarios();
+      return;
+    }
+
+    const b = e.target.closest("button[data-activo]");
+    if (!b) return;
+    const id = b.dataset.activo;
+    const activar = b.dataset.estado !== "true";
+    if (id === S.perfil?.id && !activar) {
+      toast("No puedes desactivar tu propia cuenta", "error");
+      return;
+    }
+    const { error } = await sb.from("perfiles").update({ activo: activar }).eq("id", id);
+    if (error) { toast("No se pudo cambiar el estado", "error"); console.warn(error.message); }
+    else toast(activar ? "Usuario activado" : "Usuario desactivado");
+    await cargarUsuarios();
+  });
+}
+
+// ---------------------------------------------------------------------
+//  USUARIOS
+// ---------------------------------------------------------------------
+async function cargarPerfil() {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return;
+
+  S.perfil = await q(sb.from("perfiles").select("*").eq("id", user.id).maybeSingle());
+  const esAdmin = !!(S.perfil && S.perfil.rol === "admin" && S.perfil.activo);
+
+  $("#card-usuarios").classList.toggle("hidden", !esAdmin);
+  aplicarVista(esAdmin);
+  if (esAdmin) await cargarUsuarios();
+}
+
+function aplicarVista(esAdmin) {
+  document.body.classList.toggle("modo-inquilino", !esAdmin);
+  pintarLuces();
+  pintarPills();
+  pintarVence();
+}
+
+function pintarVence() {
+  const el = $("#miVence");
+  if (!el) return;
+  const esAdmin = S.perfil && S.perfil.rol === "admin";
+  if (esAdmin || !S.perfil || !S.perfil.vence) { el.textContent = ""; return; }
+
+  const [y, m, d] = S.perfil.vence.split("-").map(Number);
+  const fin = new Date(y, m - 1, d);
+  const dias = Math.ceil((fin - new Date()) / 86400000);
+  const fecha = `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`;
+
+  el.textContent = dias >= 0
+    ? `Estadía vence el ${fecha} · quedan ${dias} días`
+    : `Estadía vencida el ${fecha}`;
+}
+
+function idsLuces() {
+  if (!S.perfil || S.perfil.rol === "admin") return ["101", "102", "103"];
+  return S.perfil.piso ? [S.perfil.piso] : [];
+}
+
+async function cargarUsuarios() {
+  const lista = await q(sb.from("perfiles").select("*").order("creado_en", { ascending: true }));
+  if (lista) S.usuarios = lista;
+  pintarUsuarios();
+}
+
+function pintarUsuarios() {
+  $("#contadorUsuarios").textContent = S.usuarios.length;
+  const cont = $("#lista-usuarios");
+  if (!S.usuarios.length) {
+    cont.innerHTML = `<p class="muted small-text">Sin usuarios.</p>`;
+    return;
+  }
+  cont.innerHTML = S.usuarios.map((u) => `
+    <div class="usuario-item">
+      <div class="usuario-datos">
+        <b>${esc(u.nombre)}${u.piso ? ` · ${esc(u.piso)}` : ""}</b>
+        <span>${esc(u.email || "—")}</span>
+        <span>${u.vence ? "vence " + esc(u.vence) : "sin vencimiento"}</span>
+      </div>
+      <select class="rol-select" data-rol="${u.id}">
+        <option value="residente" ${u.rol === "residente" ? "selected" : ""}>Inquilino</option>
+        <option value="vigilante" ${u.rol === "vigilante" ? "selected" : ""}>Vigilante</option>
+        <option value="admin" ${u.rol === "admin" ? "selected" : ""}>Admin</option>
+      </select>
+      <select class="rol-select" data-piso="${u.id}">
+        <option value="" ${!u.piso ? "selected" : ""}>Sin piso</option>
+        <option value="101" ${u.piso === "101" ? "selected" : ""}>101</option>
+        <option value="102" ${u.piso === "102" ? "selected" : ""}>102</option>
+        <option value="103" ${u.piso === "103" ? "selected" : ""}>103</option>
+      </select>
+      <button class="ghost small" data-renovar="${u.id}" data-vence="${esc(u.vence || "")}">+30 d</button>
+      <button class="ghost small" data-activo="${u.id}" data-estado="${u.activo}">
+        ${u.activo ? "Activo" : "Inactivo"}
+      </button>
+    </div>`).join("");
+}
+
+async function crearUsuario(e) {
+  e.preventDefault();
+  if (!S.perfil || S.perfil.rol !== "admin") return;
+
+  const nombre = $("#u-nombre").value.trim();
+  const email = $("#u-email").value.trim();
+  const pass = $("#u-pass").value;
+  const rol = $("#u-rol").value;
+  const piso = $("#u-piso").value || null;
+  const vence = $("#u-vence").value || null;
+
+  if (rol === "residente" && !piso) {
+    toast("Selecciona el piso del inquilino", "error");
+    return;
+  }
+  const btn = $("#btn-crear-usuario");
+
+  btn.disabled = true;
+  btn.textContent = "Creando…";
+
+  const { data, error } = await sbAlt.auth.signUp({
+    email,
+    password: pass,
+    options: { data: { nombre, piso } }
+  });
+
+  btn.disabled = false;
+  btn.textContent = "Crear usuario";
+
+  if (error) {
+    toast(error.message.includes("already")
+      ? "Ese correo ya está registrado"
+      : "No se pudo crear el usuario", "error");
+    console.warn(error.message);
+    return;
+  }
+
+  // El trigger ya creó el perfil; le aplicamos el rol y el piso elegidos.
+  await sb.from("perfiles").update({ rol, piso, vence }).eq("email", email);
+
+  if (data.user && !data.session) {
+    toast("Usuario creado. Confirma el correo para que pueda ingresar.");
+  } else {
+    toast("Usuario creado");
+  }
+
+  $("#form-usuario").reset();
+  await cargarUsuarios();
 }
 
 // ---------------------------------------------------------------------
