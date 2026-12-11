@@ -122,7 +122,7 @@ button:active{transform:translateY(1px)}
 .camara-vacia span{font-size:30px;opacity:.6}
 
 /* tabla */
-.tabla-wrap{max-height:320px;overflow:auto;border-radius:12px}
+.tabla-wrap{max-height:420px;overflow:auto;border-radius:12px}
 .tabla{width:100%;border-collapse:collapse;font-size:12.8px}
 .tabla th{text-align:left;font-weight:600;color:var(--mut);padding:8px 10px;position:sticky;top:0;
   background:var(--card);font-size:11px;text-transform:uppercase;letter-spacing:.5px;

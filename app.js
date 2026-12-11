@@ -204,13 +204,13 @@ function pintarLuces() {
     return `<div class="luz-grupo">
       <div class="luz-cabecera">
         <b>Departamento ${id}</b>
-        <span>${encendidos}/3 LED</span>
+        <span>${encendidos}/3 luces</span>
       </div>
       <div class="led-fila">
         ${[1, 2, 3].map((n) => `
           <label class="led-chip ${ledDe(id, n) ? "on" : ""}">
             <input type="checkbox" data-led="${id}" data-n="${n}" ${ledDe(id, n) ? "checked" : ""}>
-            <span>LED ${n}</span>
+            <span>💡 Luz ${n}</span>
           </label>`).join("")}
       </div>
     </div>`;
