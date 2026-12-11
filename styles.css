@@ -78,15 +78,16 @@ button:active{transform:translateY(1px)}
 .luz-item span{font-size:11.5px;color:var(--mut)}
 
 /* grupos de LED por piso */
-#lista-luces{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:auto 0}
-.luz-grupo{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:12px;margin-bottom:0}
+#lista-luces{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;flex:1;align-content:stretch}
+.luz-grupo{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:14px;
+  margin-bottom:0;display:flex;flex-direction:column;justify-content:center;gap:12px}
 .luz-cabecera{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .luz-cabecera b{font-size:13.5px}
 .luz-cabecera span{font-size:11.5px;color:var(--mut)}
 .led-fila{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .led-chip{min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;
-  margin:0;background:#0d1628;border:1px solid var(--line);border-radius:12px;padding:18px 8px;
-  min-height:64px;font-size:13.5px;color:var(--mut);cursor:pointer;transition:.15s}
+  margin:0;background:#0d1628;border:1px solid var(--line);border-radius:12px;padding:22px 8px;
+  min-height:96px;font-size:15px;color:var(--mut);cursor:pointer;transition:.15s}
 .led-chip input{display:none}
 .led-chip.on{background:rgba(242,181,68,.16);border-color:rgba(242,181,68,.55);color:var(--gold);
   box-shadow:0 0 0 2px rgba(242,181,68,.25),0 8px 18px rgba(242,181,68,.12)}
