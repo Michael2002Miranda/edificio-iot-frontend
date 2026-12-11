@@ -551,11 +551,20 @@ async function crearUsuario(e) {
   const email = $("#u-email").value.trim();
   const pass = $("#u-pass").value;
   const rol = $("#u-rol").value;
-  const piso = $("#u-piso").value || null;
+  const pisoVal = $("#u-piso").value;
+  const piso = pisoVal && pisoVal !== "none" ? pisoVal : null;
   const vence = $("#u-vence").value || null;
 
+  if (!rol) {
+    toast("Selecciona el rol", "error");
+    return;
+  }
+  if (!pisoVal) {
+    toast("Selecciona el piso (o «Sin piso»)", "error");
+    return;
+  }
   if (rol === "residente" && !piso) {
-    toast("Selecciona el piso del inquilino", "error");
+    toast("Un inquilino necesita un piso", "error");
     return;
   }
   const btn = $("#btn-crear-usuario");
