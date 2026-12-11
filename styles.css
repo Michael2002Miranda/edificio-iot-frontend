@@ -51,14 +51,14 @@ button:active{transform:translateY(1px)}
 
 /* layout */
 .layout{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;max-width:1400px;
-  margin:10px auto 0;padding:0 24px 24px;align-items:start;grid-auto-rows:min-content}
-.area-camara .camara-wrap{aspect-ratio:1/1;max-width:340px;margin:0 auto}
-.area-luces{grid-column:span 7}
+  margin:10px auto 0;padding:0 24px 24px;align-items:stretch}
+.area-camara .camara-wrap{height:340px;max-width:340px;margin:auto}
+.area-luces{grid-column:span 7;display:flex;flex-direction:column}
 .area-accesos{grid-column:span 5}
-.area-camara{grid-column:span 4}
-.area-eventos{grid-column:span 8}
+.area-camara{grid-column:span 4;display:flex;flex-direction:column;height:470px}
+.area-eventos{grid-column:span 8;height:470px}
 .area-tarjeta{grid-column:span 4}
-.area-usuarios{grid-column:span 8}
+.area-usuarios{grid-column:span 12}
 .card{background:linear-gradient(180deg,rgba(255,255,255,.035),transparent 40%),var(--card);
   border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);min-width:0}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
@@ -78,7 +78,7 @@ button:active{transform:translateY(1px)}
 .luz-item span{font-size:11.5px;color:var(--mut)}
 
 /* grupos de LED por piso */
-#lista-luces{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+#lista-luces{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:auto 0}
 .luz-grupo{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:12px;margin-bottom:0}
 .luz-cabecera{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .luz-cabecera b{font-size:13.5px}
@@ -123,6 +123,7 @@ button:active{transform:translateY(1px)}
 
 /* tabla */
 .tabla-wrap{max-height:420px;overflow:auto;border-radius:12px}
+.area-eventos .tabla-wrap{max-height:355px}
 .tabla{width:100%;border-collapse:collapse;font-size:12.8px}
 .tabla th{text-align:left;font-weight:600;color:var(--mut);padding:8px 10px;position:sticky;top:0;
   background:var(--card);font-size:11px;text-transform:uppercase;letter-spacing:.5px;
