@@ -89,7 +89,8 @@ async function iniciar() {
     const campo = $("#password");
     const mostrar = campo.type === "password";
     campo.type = mostrar ? "text" : "password";
-    $("#btn-ojo").textContent = mostrar ? "Ocultar" : "Ver";
+    $("#ojo-abierto").classList.toggle("hidden", mostrar);
+    $("#ojo-cerrado").classList.toggle("hidden", !mostrar);
   });
 
   $("#form-login").addEventListener("submit", async (e) => {
