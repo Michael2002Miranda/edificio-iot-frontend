@@ -408,6 +408,12 @@ function enlazar() {
   const formUsuario = $("#form-usuario");
   if (formUsuario) formUsuario.reset();
 
+  $("#renovar-cancelar").addEventListener("click", cerrarRenovar);
+  $("#renovar-guardar").addEventListener("click", guardarRenovar);
+  $("#modal-renovar").addEventListener("click", (e) => {
+    if (e.target.id === "modal-renovar") cerrarRenovar();
+  });
+
   document.querySelectorAll("[data-cochera]").forEach((b) => {
     b.addEventListener("click", () => {
       const abrir = b.dataset.cochera === "abrir";
@@ -458,16 +464,7 @@ function enlazar() {
   $("#lista-usuarios").addEventListener("click", async (e) => {
     const bRen = e.target.closest("button[data-renovar]");
     if (bRen) {
-      const id = bRen.dataset.renovar;
-      const base = bRen.dataset.vence ? new Date(bRen.dataset.vence + "T00:00:00") : new Date();
-      const hoy = new Date();
-      const desde = base > hoy ? base : hoy;
-      desde.setDate(desde.getDate() + 30);
-      const iso = `${desde.getFullYear()}-${String(desde.getMonth() + 1).padStart(2, "0")}-${String(desde.getDate()).padStart(2, "0")}`;
-      const { error } = await sb.from("perfiles").update({ vence: iso }).eq("id", id);
-      if (error) { toast("No se pudo renovar", "error"); console.warn(error.message); }
-      else toast(`Renovado hasta ${fechaCorta(iso)}`);
-      await cargarUsuarios();
+      abrirRenovar(bRen.dataset.renovar, bRen.dataset.vence, bRen.dataset.nombre);
       return;
     }
 
@@ -544,6 +541,30 @@ function fechaCorta(iso) {
   return d && m && y ? `${d}/${m}/${y}` : iso;
 }
 
+let renovarId = null;
+
+function abrirRenovar(id, vence, nombre) {
+  renovarId = id;
+  $("#renovar-quien").textContent = nombre ? `${nombre} · vence ${vence ? fechaCorta(vence) : "sin fecha"}` : "—";
+  $("#renovar-fecha").value = vence || "";
+  $("#modal-renovar").classList.remove("hidden");
+}
+
+function cerrarRenovar() {
+  $("#modal-renovar").classList.add("hidden");
+  renovarId = null;
+}
+
+async function guardarRenovar() {
+  const fecha = $("#renovar-fecha").value;
+  if (!fecha) { toast("Elige una fecha", "error"); return; }
+  const { error } = await sb.from("perfiles").update({ vence: fecha }).eq("id", renovarId);
+  if (error) { toast("No se pudo guardar la fecha", "error"); console.warn(error.message); return; }
+  toast(`Estadía hasta ${fechaCorta(fecha)}`);
+  cerrarRenovar();
+  await cargarUsuarios();
+}
+
 function pintarUsuarios() {
   $("#contadorUsuarios").textContent = S.usuarios.length;
   const cont = $("#lista-usuarios");
@@ -562,7 +583,8 @@ function pintarUsuarios() {
       </div>
       <span class="etiqueta in">${rolTxt}${u.piso ? " · " + esc(u.piso) : ""}</span>
       <button class="ghost small" data-renovar="${u.id}" data-vence="${esc(u.vence || "")}"
-              title="Suma 30 días a la fecha de vencimiento">Renovar</button>
+              data-nombre="${esc(u.nombre)}"
+              title="Elegir hasta qué fecha se queda">Renovar</button>
       <button class="ghost small" data-activo="${u.id}" data-estado="${u.activo}">
         ${u.activo ? "Activo" : "Inactivo"}
       </button>
