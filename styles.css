@@ -152,7 +152,11 @@ button:active{transform:translateY(1px)}
 .rol-select{width:auto;padding:7px 9px;font-size:12px;border-radius:9px}
 .usuario-item button{font-size:12px;padding:7px 10px}
 .form-usuario strong{font-size:13px;margin-bottom:4px}
-.form-usuario{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-usuario{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-col{display:flex;flex-direction:column;gap:12px}
+.form-usuario input,.form-usuario select{height:46px;padding:0 12px;font-size:14px;width:100%}
+.form-usuario select{appearance:none;background:#0b1324;border:1px solid var(--line);border-radius:10px;color:var(--tx)}
+.form-usuario input[type="date"]{padding:0 10px}
 .form-usuario strong,.form-usuario button,.form-usuario #usuariosPie{grid-column:1/-1}
 .form-usuario label{margin:0}
 

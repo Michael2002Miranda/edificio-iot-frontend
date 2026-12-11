@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edificio Los Álamos · Panel</title>
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f1a35'/><path d='M50 22 78 46v32H58V58H42v20H22V46z' fill='%23f2b544'/></svg>">
 </head>
 <body>
@@ -110,35 +110,42 @@
         <span id="contadorUsuarios" class="badge">0</span>
       </div>
 
-      <form id="form-usuario" class="stack form-usuario">
+      <form id="form-usuario" class="form-usuario">
         <strong>Crear usuario</strong>
-        <label>Nombre
-          <input id="u-nombre" maxlength="60" placeholder="Nombre y apellido" required>
-        </label>
-        <label>Correo
-          <input id="u-email" type="email" placeholder="usuario@correo.com" required>
-        </label>
-        <label>Contraseña
-          <input id="u-pass" type="password" minlength="6" placeholder="Mínimo 6 caracteres" required>
-        </label>
-        <label>Rol
-          <select id="u-rol">
-            <option value="residente">Inquilino</option>
-            <option value="vigilante">Vigilante</option>
-            <option value="admin">Administrador</option>
-          </select>
-        </label>
-        <label>Piso asignado
-          <select id="u-piso">
-            <option value="">Sin piso (administrador / vigilante)</option>
-            <option value="101">Departamento 101</option>
-            <option value="102">Departamento 102</option>
-            <option value="103">Departamento 103</option>
-          </select>
-        </label>
-        <label>Vence (opcional)
-          <input id="u-vence" type="date">
-        </label>
+
+        <div class="form-col">
+          <label>Nombre
+            <input id="u-nombre" maxlength="60" placeholder="Nombre y apellido" required>
+          </label>
+          <label>Correo
+            <input id="u-email" type="email" placeholder="usuario@correo.com" required>
+          </label>
+          <label>Contraseña
+            <input id="u-pass" type="password" minlength="6" placeholder="Mínimo 6 caracteres" required>
+          </label>
+        </div>
+
+        <div class="form-col">
+          <label>Rol
+            <select id="u-rol">
+              <option value="residente">Inquilino</option>
+              <option value="vigilante">Vigilante</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </label>
+          <label>Piso asignado
+            <select id="u-piso">
+              <option value="">Sin piso (administrador / vigilante)</option>
+              <option value="101">Departamento 101</option>
+              <option value="102">Departamento 102</option>
+              <option value="103">Departamento 103</option>
+            </select>
+          </label>
+          <label>Vence (opcional)
+            <input id="u-vence" type="date">
+          </label>
+        </div>
+
         <button class="primary small" type="submit" id="btn-crear-usuario">Crear usuario</button>
       </form>
 
