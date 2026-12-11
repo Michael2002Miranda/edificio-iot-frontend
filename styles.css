@@ -51,7 +51,8 @@ button:active{transform:translateY(1px)}
 
 /* layout */
 .layout{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;max-width:1400px;
-  margin:10px auto 0;padding:0 24px 24px}
+  margin:10px auto 0;padding:0 24px 24px;align-items:start;grid-auto-rows:min-content}
+.area-camara .camara-wrap{aspect-ratio:1/1;max-width:340px;margin:0 auto}
 .area-luces{grid-column:span 7}
 .area-accesos{grid-column:span 5}
 .area-camara{grid-column:span 4}
