@@ -118,8 +118,8 @@ async function entrar() {
   if (!S.cargado) {
     S.cargado = true;
     enlazar();
-    setInterval(() => { if (!document.hidden) cargar(); }, 1500);
-    setInterval(estadoRapido, 800);
+    setInterval(() => { if (!document.hidden) cargar(); }, 1000);
+    setInterval(estadoRapido, 500);
     setInterval(refrescarCamara, 5000);
     setInterval(reloj, 1000);
     reloj();
@@ -186,7 +186,7 @@ async function cambiarLed(piso, n, on) {
   pintarLuces();
   pintarPills();
   clearTimeout(tm[key]);
-  tm[key] = setTimeout(() => cmd(`led|${piso}|${n}|${on ? 1 : 0}`), 350);
+  tm[key] = setTimeout(() => cmd(`led|${piso}|${n}|${on ? 1 : 0}`), 120);
 }
 
 function pintarLuces() {
@@ -392,7 +392,7 @@ function enlazar() {
       S.cocheraHasta = Date.now() + 10000;
       pintarPills();
       clearTimeout(tm.cochera);
-      tm.cochera = setTimeout(() => cmd(`cochera|${abrir ? "abrir" : "cerrar"}`), 350);
+      tm.cochera = setTimeout(() => cmd(`cochera|${abrir ? "abrir" : "cerrar"}`), 120);
     });
   });
 
