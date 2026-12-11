@@ -151,6 +151,8 @@ button:active{transform:translateY(1px)}
 .usuario-datos span{font-size:11.5px;color:var(--mut);word-break:break-all}
 .rol-select{width:auto;padding:7px 9px;font-size:12px;border-radius:9px}
 .usuario-item button{font-size:12px;padding:7px 10px}
+.usuario-editor{display:none;width:100%;gap:8px;margin-top:6px}
+.usuario-editor.abierto{display:flex}
 .form-usuario strong{font-size:13px;margin-bottom:4px}
 .form-usuario{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .form-col{display:flex;flex-direction:column;gap:12px}
