@@ -83,10 +83,10 @@ button:active{transform:translateY(1px)}
 .luz-cabecera{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .luz-cabecera b{font-size:13.5px}
 .luz-cabecera span{font-size:11.5px;color:var(--mut)}
-.led-fila{display:flex;gap:6px;flex-wrap:wrap}
-.led-chip{flex:1;min-width:70px;display:flex;align-items:center;justify-content:center;gap:6px;
-  margin:0;background:#0d1628;border:1px solid var(--line);border-radius:12px;padding:14px 10px;
-  min-height:52px;font-size:13px;color:var(--mut);cursor:pointer;transition:.15s}
+.led-fila{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.led-chip{min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;
+  margin:0;background:#0d1628;border:1px solid var(--line);border-radius:12px;padding:18px 8px;
+  min-height:64px;font-size:13.5px;color:var(--mut);cursor:pointer;transition:.15s}
 .led-chip input{display:none}
 .led-chip.on{background:rgba(242,181,68,.16);border-color:rgba(242,181,68,.55);color:var(--gold);
   box-shadow:0 0 0 2px rgba(242,181,68,.25),0 8px 18px rgba(242,181,68,.12)}
@@ -205,7 +205,7 @@ input:focus{border-color:rgba(242,181,68,.6);box-shadow:0 0 0 3px rgba(242,181,6
 .modo-inquilino .footer{display:none}
 .modo-inquilino .layout{align-content:center;min-height:calc(100vh - 150px)}
 .modo-inquilino #lista-luces{grid-template-columns:1fr;max-width:760px;margin:auto}
-.modo-inquilino .led-chip{min-height:64px;font-size:14px}
+.modo-inquilino .led-chip{min-height:86px;font-size:15px}
 
 /* =====================================================================
    Shell con menú lateral
