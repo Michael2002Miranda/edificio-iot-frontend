@@ -443,7 +443,7 @@ function enlazar() {
       const iso = `${desde.getFullYear()}-${String(desde.getMonth() + 1).padStart(2, "0")}-${String(desde.getDate()).padStart(2, "0")}`;
       const { error } = await sb.from("perfiles").update({ vence: iso }).eq("id", id);
       if (error) { toast("No se pudo renovar", "error"); console.warn(error.message); }
-      else toast(`Renovado hasta ${iso}`);
+      else toast(`Renovado hasta ${fechaCorta(iso)}`);
       await cargarUsuarios();
       return;
     }
@@ -515,6 +515,12 @@ async function cargarUsuarios() {
   pintarUsuarios();
 }
 
+function fechaCorta(iso) {
+  if (!iso) return "";
+  const [y, m, d] = String(iso).split("-");
+  return d && m && y ? `${d}/${m}/${y}` : iso;
+}
+
 function pintarUsuarios() {
   $("#contadorUsuarios").textContent = S.usuarios.length;
   const cont = $("#lista-usuarios");
@@ -529,10 +535,11 @@ function pintarUsuarios() {
       <div class="usuario-datos">
         <b>${esc(u.nombre)}${u.piso ? ` · ${esc(u.piso)}` : ""}</b>
         <span>${esc(u.email || "—")}</span>
-        <span>${u.vence ? "vence " + esc(u.vence) : "sin vencimiento"}</span>
+        <span class="fecha">${u.vence ? "vence " + fechaCorta(u.vence) : "sin vencimiento"}</span>
       </div>
       <span class="etiqueta in">${rolTxt}${u.piso ? " · " + esc(u.piso) : ""}</span>
-      <button class="ghost small" data-renovar="${u.id}" data-vence="${esc(u.vence || "")}">+30 d</button>
+      <button class="ghost small" data-renovar="${u.id}" data-vence="${esc(u.vence || "")}"
+              title="Suma 30 días a la fecha de vencimiento">Renovar</button>
       <button class="ghost small" data-activo="${u.id}" data-estado="${u.activo}">
         ${u.activo ? "Activo" : "Inactivo"}
       </button>
