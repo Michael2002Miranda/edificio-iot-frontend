@@ -616,6 +616,21 @@ async function crearUsuario(e) {
     toast("Un inquilino necesita un piso", "error");
     return;
   }
+
+  // Un solo inquilino activo por departamento
+  if (rol === "residente" && piso) {
+    const { data: ocupados } = await sb.from("perfiles")
+      .select("nombre")
+      .eq("piso", piso)
+      .eq("rol", "residente")
+      .eq("activo", true)
+      .limit(1);
+
+    if (ocupados && ocupados.length) {
+      toast(`El departamento ${piso} ya tiene inquilino: ${ocupados[0].nombre}`, "error");
+      return;
+    }
+  }
   const btn = $("#btn-crear-usuario");
 
   btn.disabled = true;
