@@ -240,6 +240,12 @@ input:focus{border-color:rgba(242,181,68,.6);box-shadow:0 0 0 3px rgba(242,181,6
 .ambiente.on::after{opacity:1;filter:drop-shadow(0 0 6px rgba(242,181,68,.8))}
 .amb-3{grid-column:1/-1}
 
+/* plano compacto para el administrador */
+.mini-plano{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;height:170px}
+.ambiente.mini{padding:10px;border-radius:10px}
+.ambiente.mini .amb-nombre{font-size:12.5px}
+.ambiente.mini::after{font-size:14px;right:10px;top:8px}
+
 /* =====================================================================
    Shell con menú lateral
    ===================================================================== */

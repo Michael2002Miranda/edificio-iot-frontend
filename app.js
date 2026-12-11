@@ -207,16 +207,16 @@ function pintarLuces() {
     return;
   }
 
+  const AMBIENTES = ["Sala", "Dormitorio", "Cocina"];
   const esAdmin = !S.perfil || S.perfil.rol === "admin";
 
   if (!esAdmin && ids.length === 1) {
     const id = ids[0];
-    const ambientes = ["Sala", "Dormitorio", "Cocina"];
     cont.innerHTML = `<div class="plano">
       ${[1, 2, 3].map((n, i) => `
         <label class="ambiente amb-${i + 1} ${ledDe(id, n) ? "on" : ""}">
           <input type="checkbox" data-led="${id}" data-n="${n}" ${ledDe(id, n) ? "checked" : ""}>
-          <span class="amb-nombre">${ambientes[i]}</span>
+          <span class="amb-nombre">${AMBIENTES[i]}</span>
           <span class="amb-luz">${ledDe(id, n) ? "Luz encendida" : "Luz apagada"}</span>
         </label>`).join("")}
     </div>`;
@@ -228,11 +228,11 @@ function pintarLuces() {
           <b>Departamento ${id}</b>
           <span>${encendidos}/3 luces</span>
         </div>
-        <div class="led-fila">
-          ${[1, 2, 3].map((n) => `
-            <label class="led-chip ${ledDe(id, n) ? "on" : ""}">
+        <div class="mini-plano">
+          ${[1, 2, 3].map((n, i) => `
+            <label class="ambiente mini amb-${i + 1} ${ledDe(id, n) ? "on" : ""}">
               <input type="checkbox" data-led="${id}" data-n="${n}" ${ledDe(id, n) ? "checked" : ""}>
-              <span>Luz ${n}</span>
+              <span class="amb-nombre">${AMBIENTES[i]}</span>
             </label>`).join("")}
         </div>
       </div>`;
