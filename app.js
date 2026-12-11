@@ -433,14 +433,6 @@ function enlazar() {
   });
 
   $("#lista-usuarios").addEventListener("click", async (e) => {
-    const bEdit = e.target.closest("button[data-editar]");
-    if (bEdit) {
-      const ed = bEdit.closest(".usuario-item").querySelector(".usuario-editor");
-      const abierto = ed.classList.toggle("abierto");
-      bEdit.textContent = abierto ? "Cerrar" : "Editar";
-      return;
-    }
-
     const bRen = e.target.closest("button[data-renovar]");
     if (bRen) {
       const id = bRen.dataset.renovar;
@@ -540,24 +532,10 @@ function pintarUsuarios() {
         <span>${u.vence ? "vence " + esc(u.vence) : "sin vencimiento"}</span>
       </div>
       <span class="etiqueta in">${rolTxt}${u.piso ? " · " + esc(u.piso) : ""}</span>
-      <button class="ghost small" data-editar="${u.id}">Editar</button>
       <button class="ghost small" data-renovar="${u.id}" data-vence="${esc(u.vence || "")}">+30 d</button>
       <button class="ghost small" data-activo="${u.id}" data-estado="${u.activo}">
         ${u.activo ? "Activo" : "Inactivo"}
       </button>
-      <div class="usuario-editor" data-editor="${u.id}">
-        <select class="rol-select" data-rol="${u.id}">
-          <option value="residente" ${u.rol === "residente" ? "selected" : ""}>Inquilino</option>
-          <option value="vigilante" ${u.rol === "vigilante" ? "selected" : ""}>Vigilante</option>
-          <option value="admin" ${u.rol === "admin" ? "selected" : ""}>Admin</option>
-        </select>
-        <select class="rol-select" data-piso="${u.id}">
-          <option value="" ${!u.piso ? "selected" : ""}>Sin piso</option>
-          <option value="101" ${u.piso === "101" ? "selected" : ""}>101</option>
-          <option value="102" ${u.piso === "102" ? "selected" : ""}>102</option>
-          <option value="103" ${u.piso === "103" ? "selected" : ""}>103</option>
-        </select>
-      </div>
     </div>`;
   }).join("");
 }
