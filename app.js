@@ -381,6 +381,10 @@ async function cmd(accion) {
 }
 
 function enlazar() {
+  // Evita que el navegador rellene el formulario de alta con credenciales guardadas.
+  const formUsuario = $("#form-usuario");
+  if (formUsuario) formUsuario.reset();
+
   document.querySelectorAll("[data-cochera]").forEach((b) => {
     b.addEventListener("click", () => {
       const abrir = b.dataset.cochera === "abrir";
