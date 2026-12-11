@@ -199,22 +199,37 @@ function pintarLuces() {
     return;
   }
 
-  cont.innerHTML = ids.map((id) => {
-    const encendidos = [1, 2, 3].filter((n) => ledDe(id, n)).length;
-    return `<div class="luz-grupo">
-      <div class="luz-cabecera">
-        <b>Departamento ${id}</b>
-        <span>${encendidos}/3 luces</span>
-      </div>
-      <div class="led-fila">
-        ${[1, 2, 3].map((n) => `
-          <label class="led-chip ${ledDe(id, n) ? "on" : ""}">
-            <input type="checkbox" data-led="${id}" data-n="${n}" ${ledDe(id, n) ? "checked" : ""}>
-            <span>Luz ${n}</span>
-          </label>`).join("")}
-      </div>
+  const esAdmin = !S.perfil || S.perfil.rol === "admin";
+
+  if (!esAdmin && ids.length === 1) {
+    const id = ids[0];
+    const ambientes = ["Sala", "Dormitorio", "Cocina"];
+    cont.innerHTML = `<div class="plano">
+      ${[1, 2, 3].map((n, i) => `
+        <label class="ambiente amb-${i + 1} ${ledDe(id, n) ? "on" : ""}">
+          <input type="checkbox" data-led="${id}" data-n="${n}" ${ledDe(id, n) ? "checked" : ""}>
+          <span class="amb-nombre">${ambientes[i]}</span>
+          <span class="amb-luz">${ledDe(id, n) ? "Luz encendida" : "Luz apagada"}</span>
+        </label>`).join("")}
     </div>`;
-  }).join("");
+  } else {
+    cont.innerHTML = ids.map((id) => {
+      const encendidos = [1, 2, 3].filter((n) => ledDe(id, n)).length;
+      return `<div class="luz-grupo">
+        <div class="luz-cabecera">
+          <b>Departamento ${id}</b>
+          <span>${encendidos}/3 luces</span>
+        </div>
+        <div class="led-fila">
+          ${[1, 2, 3].map((n) => `
+            <label class="led-chip ${ledDe(id, n) ? "on" : ""}">
+              <input type="checkbox" data-led="${id}" data-n="${n}" ${ledDe(id, n) ? "checked" : ""}>
+              <span>Luz ${n}</span>
+            </label>`).join("")}
+        </div>
+      </div>`;
+    }).join("");
+  }
 
   cont.querySelectorAll("input[data-led]").forEach((input) => {
     input.addEventListener("change", () =>
