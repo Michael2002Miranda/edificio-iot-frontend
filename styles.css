@@ -161,7 +161,7 @@ button:active{transform:translateY(1px)}
 .form-usuario label{margin:0}
 
 /* tarjeta de usuarios en dos columnas: lista | formulario */
-#card-usuarios{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#card-usuarios{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
 #card-usuarios .card-head,#card-usuarios #usuariosPie{grid-column:1/-1}
 #card-usuarios .divider{display:none}
 
