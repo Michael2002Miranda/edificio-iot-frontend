@@ -504,8 +504,10 @@ function idsLuces() {
 
 async function cargarUsuarios() {
   const lista = await q(sb.from("perfiles").select("*").order("creado_en", { ascending: true }));
-  // La cuenta del hardware no es una persona: no se muestra en Usuarios.
-  S.usuarios = (lista || []).filter((u) => !String(u.email || "").startsWith("dispositivo@"));
+  // Cuentas técnicas (hardware y panel antiguo) no se muestran en Usuarios.
+  S.usuarios = (lista || []).filter(
+    (u) => !/^(dispositivo|panel)@/i.test(String(u.email || ""))
+  );
   pintarUsuarios();
 }
 
