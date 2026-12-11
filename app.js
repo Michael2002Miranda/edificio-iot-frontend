@@ -85,6 +85,13 @@ async function iniciar() {
     setTimeout(() => { if (sesion) entrar(); else mostrar("login"); }, 0);
   });
 
+  $("#btn-ojo").addEventListener("click", () => {
+    const campo = $("#password");
+    const mostrar = campo.type === "password";
+    campo.type = mostrar ? "text" : "password";
+    $("#btn-ojo").textContent = mostrar ? "Ocultar" : "Ver";
+  });
+
   $("#form-login").addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = $("#btn-entrar");
