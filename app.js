@@ -381,11 +381,6 @@ async function cmd(accion) {
 }
 
 function enlazar() {
-  $("#nav").addEventListener("click", (e) => {
-    const b = e.target.closest(".nav-item");
-    if (b && !b.classList.contains("hidden")) mostrarVista(b.dataset.vista);
-  });
-
   document.querySelectorAll("[data-cochera]").forEach((b) => {
     b.addEventListener("click", () => {
       const abrir = b.dataset.cochera === "abrir";
@@ -481,33 +476,9 @@ async function cargarPerfil() {
 
 function aplicarVista(esAdmin) {
   document.body.classList.toggle("modo-inquilino", !esAdmin);
-
-  document.querySelectorAll(".nav-item[data-vista]").forEach((b) => {
-    const v = b.dataset.vista;
-    b.classList.toggle("hidden", !(esAdmin || v === "iluminacion"));
-  });
-
-  if (S.perfil) {
-    const rol = S.perfil.rol === "admin" ? "Administrador"
-      : S.perfil.rol === "vigilante" ? "Vigilante" : "Inquilino";
-    $("#quienSoy").textContent = `${S.perfil.nombre} · ${rol}${S.perfil.piso ? " · " + S.perfil.piso : ""}`;
-  }
-
-  mostrarVista("iluminacion");
   pintarLuces();
   pintarPills();
   pintarVence();
-}
-
-const VISTAS = ["iluminacion", "accesos", "camara", "historial", "usuarios"];
-
-function mostrarVista(nombre) {
-  VISTAS.forEach((v) => {
-    const sec = document.getElementById("vista-" + v);
-    if (sec) sec.classList.toggle("hidden", v !== nombre);
-    const b = document.querySelector(`.nav-item[data-vista="${v}"]`);
-    if (b) b.classList.toggle("active", v === nombre);
-  });
 }
 
 function pintarVence() {

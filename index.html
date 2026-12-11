@@ -4,38 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edificio Los Álamos · Panel</title>
-<link rel="stylesheet" href="styles.css?v=4">
-<style>
-/* Menú lateral (incluido aquí para evitar caché del CSS) */
-.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
-.sidebar{background:#0a1222;border-right:1px solid #22304f;padding:18px 14px;
-  display:flex;flex-direction:column;gap:16px;position:sticky;top:0;height:100vh}
-.sidebar .brand{display:flex;align-items:center;gap:10px}
-.sidebar .brand h1{font-size:15px}
-.sidebar .brand p{font-size:11px;color:#8b9ac0}
-.nav{display:flex;flex-direction:column;gap:4px;margin-top:6px}
-.nav-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;
-  background:transparent;color:#8b9ac0;font-size:13.5px;text-align:left;width:100%}
-.nav-item:hover{background:rgba(255,255,255,.05);color:#e9eefc}
-.nav-item.active{background:rgba(242,181,68,.14);color:#f2b544;font-weight:600}
-.nav-item span{font-size:15px}
-.sidebar-pie{margin-top:auto;display:flex;flex-direction:column;gap:8px}
-.contenido{padding:18px 22px 24px;min-width:0}
-.contenido .topbar{padding:0 0 14px;margin:0;max-width:none}
-.vista{display:grid;gap:16px}
-.vista.dos{grid-template-columns:1.15fr .85fr;align-items:start}
-#vista-camara .card{max-width:560px}
-#vista-iluminacion{align-content:center;min-height:calc(100vh - 170px)}
-@media(max-width:900px){
-  .shell{grid-template-columns:1fr}
-  .sidebar{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
-  .nav{flex-direction:row;flex-wrap:wrap;margin:0}
-  .nav-item{width:auto;padding:9px 11px}
-  .sidebar-pie{margin:0;flex-direction:row;align-items:center}
-  .vista.dos{grid-template-columns:1fr}
-  .contenido{padding:14px 16px 20px}
-}
-</style>
+<link rel="stylesheet" href="styles.css?v=5">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f1a35'/><path d='M50 22 78 46v32H58V58H42v20H22V46z' fill='%23f2b544'/></svg>">
 </head>
 <body>
@@ -63,159 +32,127 @@
 
 <!-- APP -->
 <div id="app" class="hidden">
-  <div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-mark small">LA</div>
+      <div><h1>Edificio Los Álamos</h1><p>Sistema IoT de control y seguridad</p></div>
+    </div>
+    <div class="top-actions">
+      <span id="pNodo" class="pill"><span class="dot"></span><span>Nodo</span></span>
+      <span id="pPuerta" class="pill"><span class="dot"></span><span>Puerta</span></span>
+      <span id="pAlarma" class="pill"><span class="dot"></span><span>Alarma</span></span>
+      <span id="pLuces" class="pill"><span class="dot"></span><span>Luces</span></span>
+      <span id="pCochera" class="pill"><span class="dot"></span><span>Cochera</span></span>
+      <button id="btn-salir" class="ghost">Salir</button>
+    </div>
+  </header>
 
-    <!-- MENÚ LATERAL -->
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="logo-mark small">LA</div>
-        <div><h1>Edificio Los Álamos</h1><p>Sistema IoT</p></div>
-      </div>
+  <main class="layout">
+    <!-- ILUMINACIÓN -->
+    <section class="card area-luces">
+      <div class="card-head"><h2>Iluminación</h2><span id="contadorLuces" class="badge">0/0</span></div>
+      <div id="lista-luces"></div>
+      <p class="muted small-text" id="miVence"></p>
+    </section>
 
-      <nav class="nav" id="nav">
-        <button class="nav-item active" data-vista="iluminacion"><span>💡</span> Iluminación</button>
-        <button class="nav-item" data-vista="accesos"><span>🚪</span> Accesos</button>
-        <button class="nav-item" data-vista="camara"><span>📷</span> Cámara</button>
-        <button class="nav-item" data-vista="historial"><span>🕘</span> Historial</button>
-        <button class="nav-item hidden" data-vista="usuarios" id="nav-usuarios"><span>👥</span> Usuarios</button>
-      </nav>
-
-      <div class="sidebar-pie">
-        <span id="quienSoy" class="muted small-text">—</span>
-        <button id="btn-salir" class="ghost small">Salir</button>
-      </div>
-    </aside>
-
-    <!-- CONTENIDO -->
-    <main class="contenido">
-      <header class="topbar">
-        <div class="top-actions">
-          <span id="pNodo" class="pill"><span class="dot"></span><span>Nodo</span></span>
-          <span id="pPuerta" class="pill"><span class="dot"></span><span>Puerta</span></span>
-          <span id="pAlarma" class="pill"><span class="dot"></span><span>Alarma</span></span>
-          <span id="pLuces" class="pill"><span class="dot"></span><span>Luces</span></span>
-          <span id="pCochera" class="pill"><span class="dot"></span><span>Cochera</span></span>
+    <!-- ACCESOS -->
+    <section class="card area-accesos">
+      <div class="card-head"><h2>Accesos</h2></div>
+      <div class="fila">
+        <div><b>Cochera</b><br><small id="txtCochera" class="muted">Cerrada</small></div>
+        <div class="split">
+          <button class="ghost small" id="btn-cochera-abrir" data-cochera="abrir">Abrir</button>
+          <button class="primary small" id="btn-cochera-cerrar" data-cochera="cerrar">Cerrar</button>
         </div>
-      </header>
+      </div>
+      <div class="fila">
+        <div><b>Puerta principal</b><br><small class="muted">Estado del sensor</small></div>
+        <span id="estadoPuerta" class="estado cerrada">Cerrada</span>
+      </div>
+      <div class="fila">
+        <div><b>Alarma</b><br><small id="txtAlarma" class="muted">Activada</small></div>
+        <button class="ghost small" id="btn-alarma">Desactivar</button>
+      </div>
+      <p class="muted small-text">Los comandos llegan al ESP32 en 3 segundos.</p>
+    </section>
 
-      <!-- ILUMINACIÓN -->
-      <section class="vista" id="vista-iluminacion">
-        <section class="card">
-          <div class="card-head"><h2>Iluminación por departamento</h2><span id="contadorLuces" class="badge">0/0</span></div>
-          <div id="lista-luces"></div>
-          <p class="muted small-text" id="miVence"></p>
-          <p class="muted small-text" style="text-align:center;margin-top:14px">
-            Usa el menú de la izquierda para ver accesos, cámara, historial y usuarios.
-          </p>
-        </section>
-      </section>
+    <!-- CÁMARA -->
+    <section class="card area-camara">
+      <div class="card-head"><h2>Cámara de acceso</h2><span id="camEstado" class="badge">—</span></div>
+      <div class="camara-wrap rot90">
+        <img id="camara" alt="Última foto de la cámara">
+        <div id="camara-vacia" class="camara-vacia"><span>📷</span><p>Sin capturas todavía</p></div>
+      </div>
+      <p class="muted small-text" id="camPie">—</p>
+    </section>
 
-      <!-- ACCESOS -->
-      <section class="vista dos hidden" id="vista-accesos">
-        <section class="card">
-          <div class="card-head"><h2>Accesos</h2></div>
-          <div class="fila">
-            <div><b>Cochera</b><br><small id="txtCochera" class="muted">Cerrada</small></div>
-            <div class="split">
-              <button class="ghost small" id="btn-cochera-abrir" data-cochera="abrir">Abrir</button>
-              <button class="primary small" id="btn-cochera-cerrar" data-cochera="cerrar">Cerrar</button>
-            </div>
-          </div>
-          <div class="fila">
-            <div><b>Puerta principal</b><br><small class="muted">Estado del sensor</small></div>
-            <span id="estadoPuerta" class="estado cerrada">Cerrada</span>
-          </div>
-          <div class="fila">
-            <div><b>Alarma</b><br><small id="txtAlarma" class="muted">Activada</small></div>
-            <button class="ghost small" id="btn-alarma">Desactivar</button>
-          </div>
-          <p class="muted small-text">Los comandos llegan al ESP32 en 3 segundos.</p>
-        </section>
+    <!-- HISTORIAL -->
+    <section class="card area-eventos">
+      <div class="card-head"><h2>Historial</h2><span class="badge" id="contadorEventos">0</span></div>
+      <div class="tabla-wrap">
+        <table class="tabla">
+          <thead><tr><th>Hora</th><th>Evento</th><th>Detalle</th><th>UID</th></tr></thead>
+          <tbody id="eventos"></tbody>
+        </table>
+      </div>
+    </section>
 
-        <section class="card">
-          <div class="card-head"><h2>Última tarjeta</h2></div>
-          <div class="uid" id="uid">—</div>
-          <p class="muted small-text" id="uidEstado">Sin lecturas</p>
-          <div class="divider"></div>
-          <p class="muted small-text" id="nodoInfo">—</p>
-        </section>
-      </section>
+    <!-- ÚLTIMA TARJETA -->
+    <section class="card area-tarjeta">
+      <div class="card-head"><h2>Última tarjeta</h2></div>
+      <div class="uid" id="uid">—</div>
+      <p class="muted small-text" id="uidEstado">Sin lecturas</p>
+      <div class="divider"></div>
+      <p class="muted small-text" id="nodoInfo">—</p>
+    </section>
 
-      <!-- CÁMARA -->
-      <section class="vista hidden" id="vista-camara">
-        <section class="card">
-          <div class="card-head"><h2>Cámara de acceso</h2><span id="camEstado" class="badge">—</span></div>
-          <div class="camara-wrap rot90">
-            <img id="camara" alt="Última foto de la cámara">
-            <div id="camara-vacia" class="camara-vacia"><span>📷</span><p>Sin capturas todavía</p></div>
-          </div>
-          <p class="muted small-text" id="camPie">—</p>
-        </section>
-      </section>
+    <!-- USUARIOS -->
+    <section class="card area-usuarios hidden" id="card-usuarios">
+      <div class="card-head">
+        <h2>Usuarios</h2>
+        <span id="contadorUsuarios" class="badge">0</span>
+      </div>
+      <div id="lista-usuarios" class="usuarios"></div>
 
-      <!-- HISTORIAL -->
-      <section class="vista hidden" id="vista-historial">
-        <section class="card">
-          <div class="card-head"><h2>Historial</h2><span class="badge" id="contadorEventos">0</span></div>
-          <div class="tabla-wrap">
-            <table class="tabla">
-              <thead><tr><th>Hora</th><th>Evento</th><th>Detalle</th><th>UID</th></tr></thead>
-              <tbody id="eventos"></tbody>
-            </table>
-          </div>
-        </section>
-      </section>
+      <form id="form-usuario" class="stack form-usuario">
+        <strong>Crear usuario</strong>
+        <label>Nombre
+          <input id="u-nombre" maxlength="60" placeholder="Nombre y apellido" required>
+        </label>
+        <label>Correo
+          <input id="u-email" type="email" placeholder="usuario@correo.com" required>
+        </label>
+        <label>Contraseña
+          <input id="u-pass" type="password" minlength="6" placeholder="Mínimo 6 caracteres" required>
+        </label>
+        <label>Rol
+          <select id="u-rol">
+            <option value="residente">Inquilino</option>
+            <option value="vigilante">Vigilante</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </label>
+        <label>Piso asignado
+          <select id="u-piso">
+            <option value="">Sin piso (administrador / vigilante)</option>
+            <option value="101">Departamento 101</option>
+            <option value="102">Departamento 102</option>
+            <option value="103">Departamento 103</option>
+          </select>
+        </label>
+        <label>Vence (opcional)
+          <input id="u-vence" type="date">
+        </label>
+        <button class="primary small" type="submit" id="btn-crear-usuario">Crear usuario</button>
+      </form>
+      <p class="muted small-text" id="usuariosPie">Solo el administrador puede gestionar usuarios.</p>
+    </section>
+  </main>
 
-      <!-- USUARIOS -->
-      <section class="vista hidden" id="vista-usuarios">
-        <section class="card" id="card-usuarios">
-          <div class="card-head">
-            <h2>Usuarios</h2>
-            <span id="contadorUsuarios" class="badge">0</span>
-          </div>
-          <div id="lista-usuarios" class="usuarios"></div>
-
-          <form id="form-usuario" class="stack form-usuario">
-            <strong>Crear usuario</strong>
-            <label>Nombre
-              <input id="u-nombre" maxlength="60" placeholder="Nombre y apellido" required>
-            </label>
-            <label>Correo
-              <input id="u-email" type="email" placeholder="usuario@correo.com" required>
-            </label>
-            <label>Contraseña
-              <input id="u-pass" type="password" minlength="6" placeholder="Mínimo 6 caracteres" required>
-            </label>
-            <label>Rol
-              <select id="u-rol">
-                <option value="residente">Inquilino</option>
-                <option value="vigilante">Vigilante</option>
-                <option value="admin">Administrador</option>
-              </select>
-            </label>
-            <label>Piso asignado
-              <select id="u-piso">
-                <option value="">Sin piso (administrador / vigilante)</option>
-                <option value="101">Departamento 101</option>
-                <option value="102">Departamento 102</option>
-                <option value="103">Departamento 103</option>
-              </select>
-            </label>
-            <label>Vence (opcional)
-              <input id="u-vence" type="date">
-            </label>
-            <button class="primary small" type="submit" id="btn-crear-usuario">Crear usuario</button>
-          </form>
-          <p class="muted small-text" id="usuariosPie">Solo el administrador puede gestionar usuarios.</p>
-        </section>
-      </section>
-
-      <footer class="footer">
-        <span>Proyecto IoT · ESP32 + Supabase</span>
-        <span id="footerHora">—</span>
-      </footer>
-    </main>
-  </div>
+  <footer class="footer">
+    <span>Proyecto IoT · ESP32 + Supabase</span>
+    <span id="footerHora">—</span>
+  </footer>
 </div>
 
 <div id="config-error" class="login hidden">
