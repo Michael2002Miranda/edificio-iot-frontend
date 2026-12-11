@@ -210,7 +210,7 @@ function pintarLuces() {
         ${[1, 2, 3].map((n) => `
           <label class="led-chip ${ledDe(id, n) ? "on" : ""}">
             <input type="checkbox" data-led="${id}" data-n="${n}" ${ledDe(id, n) ? "checked" : ""}>
-            <span>💡 Luz ${n}</span>
+            <span>Luz ${n}</span>
           </label>`).join("")}
       </div>
     </div>`;
